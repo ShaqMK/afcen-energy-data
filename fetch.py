@@ -3,6 +3,7 @@ import re
 
 import pandas as pd
 import gspread
+import psycopg2
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
@@ -90,6 +91,43 @@ def read_google_sheet():
     return df
 
 
+
+conn = psycopg2.connect(
+    host = os.getenv("DB_HOST"),
+    port = os.getenv("DB_PORT"),
+    database = os.getenv("DB_NAME"),
+    user = os.getenv("DB_USER"),
+    password = quote_plus(os.getenv("DB_PASSWORD"))
+)
+
+cursor = conn.cursor()
+
+create_table_query = """
+CREATE TABLE IF NOT EXISTS energysector (
+    id SERIAL PRIMARY KEY,
+    sector TEXT,
+    sub_sector TEXT,
+    sub_sub_sector TEXT,
+    metric TEXT,
+    unit TEXT,
+    description TEXT,
+    significance TEXT,
+    potential_sources TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+cursor.execute(create_table_query)
+
+conn.commit()
+
+cursor.close()
+conn.close()
+
+print("Table created successfully.")
+
+
+
 def load_to_postgres(df):
     """
     Load the pandas DataFrame into PostgreSQL.
@@ -118,6 +156,10 @@ def load_to_postgres(df):
 
     # Drop rows that are entirely empty
     df = df.dropna(how="all")
+
+    df[['Serial', 'Sector', 'Sub Sector', 'Sub-Sub Sector']] = (
+    df[['Serial', 'Sector', 'Sub Sector', 'Sub-Sub Sector']].ffill()
+) # Feed forward
 
     # Load data into PostgreSQL
     df.to_sql(
