@@ -29,6 +29,11 @@ def read_google_sheet():
 
     client = gspread.service_account(filename=credentials_file)
     spreadsheet = client.open_by_url(spreadsheet_url)
+
+    print("Available worksheet tabs:")
+    for ws in spreadsheet.worksheets():
+        print(f"- [{ws.title}]")
+
     worksheet = spreadsheet.worksheet(worksheet_name)
     records = worksheet.get_all_records()
     df = pd.DataFrame(records)
