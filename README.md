@@ -17,7 +17,7 @@ The script uses `gspread` to access Google Sheets, `pandas` to structure the she
 
 ## Project Files
 
-### `Finalfinal.py`
+### `energy_sector_metrics.py`, 'muli_cf_cm.py'
 
 Main script used for the final workflow. It:
 
@@ -30,7 +30,7 @@ Main script used for the final workflow. It:
 
 ### `fetch_to_aiven_simple.py`
 
-Simpler version of the same workflow. It keeps the Google Sheets reading code minimal and adds the Aiven upload step.
+Similar version of the same workflow. It keeps the Google Sheets reading code minimal but does not add the Aiven upload step. It has a host errror. You are welcomed to contribute to it.
 
 Use this file when debugging because it prints:
 
@@ -142,13 +142,13 @@ From VS Code PowerShell:
 ```powershell
 cd D:\Data\Night_of_code
 .\.venv\Scripts\activate
-python Finalfinal.py
+python energy_sector_metrics.py
 ```
 
 Or, if using the simpler script:
 
 ```powershell
-python fetch_to_aiven_simple.py
+python fetch_to_aiven_simple.py // This has a host error. Solve when posiible.
 ```
 
 Successful output should include something like:
